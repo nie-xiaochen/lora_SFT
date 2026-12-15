@@ -1,0 +1,168 @@
+{
+  "archive_created_date": "2026-10-31",
+  "provenance": "User-provided AutoDL logs and two uploaded prediction JSONL files. Summary results not independently rerun on GPU.",
+  "project": "CSDS-topic 中文电商客服话题摘要",
+  "base_model": "Qwen/Qwen3-8B",
+  "run": "V1, 4-bit QLoRA, A100-PCIE-40GB",
+  "dataset": {
+    "source": "TODS/CSDS-topic",
+    "train_topic_tasks": 14430,
+    "validation_topic_tasks": 1277,
+    "test_topic_tasks": 1232,
+    "test_distinct_dialogues": 781,
+    "test_file_sha256_from_scoring": "b880c493023c2420f26558ddd1562af57c9f9a3af87619230f05422c098d9163"
+  },
+  "configuration": {
+    "epochs_completed": 4,
+    "max_length": 2048,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "learning_rate": 0.0001,
+    "micro_batch": 2,
+    "gradient_accumulation": 4,
+    "effective_batch_size": 8,
+    "quantization": "4-bit NF4 double quant",
+    "precision": "BF16",
+    "max_new_tokens_eval": 180,
+    "do_sample_eval": false
+  },
+  "validation": [
+    {
+      "epoch": 1,
+      "loss": 1.2856758832931519,
+      "token_accuracy": 0.6819176008529558
+    },
+    {
+      "epoch": 2,
+      "loss": 1.273967981338501,
+      "token_accuracy": 0.684
+    },
+    {
+      "epoch": 3,
+      "loss": 1.351288,
+      "token_accuracy": 0.6785
+    },
+    {
+      "epoch": 4,
+      "loss": 1.453776,
+      "token_accuracy": 0.6714
+    }
+  ],
+  "best": {
+    "epoch": 2,
+    "checkpoint": "outputs/qwen3-8b-4epoch/checkpoint-3608",
+    "adapter_directory": "outputs/qwen3-8b-4epoch",
+    "validation_loss": 1.273967981338501
+  },
+  "evaluation": {
+    "baseline": {
+      "char_rouge1_f1": 42.9239,
+      "char_rouge2_f1": 24.2525,
+      "char_rougeL_f1": 34.1447,
+      "word_rouge1_f1": 37.2849,
+      "word_rouge2_f1": 11.8225,
+      "word_rougeL_f1": 30.3976,
+      "bleu4_corpus": 13.9063,
+      "chrf2_corpus": 18.4972,
+      "chrf2pp_jieba_corpus": 21.125,
+      "avg_pred_chars": 75.9748,
+      "median_pred_chars": 72.5,
+      "avg_ref_chars": 45.2216,
+      "avg_length_ratio": 1.9715,
+      "empty_rate_pct": 0,
+      "repeat_bigram_rate_pct": 3.7083,
+      "distinct1_corpus_pct": 5.1906,
+      "distinct2_corpus_pct": 30.8178,
+      "latency_mean_s": 3.2267,
+      "latency_p50_s": 3.0452,
+      "latency_p95_s": 5.261,
+      "generation_tokens_per_sec": 14.7946
+    },
+    "qlora": {
+      "char_rouge1_f1": 57.801,
+      "char_rouge2_f1": 41.789,
+      "char_rougeL_f1": 53.222,
+      "word_rouge1_f1": 53.43,
+      "word_rouge2_f1": 30.59,
+      "word_rougeL_f1": 49.974,
+      "bleu4_corpus": 33.57,
+      "chrf2_corpus": 29.142,
+      "chrf2pp_jieba_corpus": 31.748,
+      "avg_pred_chars": 41.659,
+      "median_pred_chars": 36.0,
+      "avg_ref_chars": 45.2216,
+      "avg_length_ratio": 1.058,
+      "empty_rate_pct": 0,
+      "repeat_bigram_rate_pct": 2.878,
+      "distinct1_corpus_pct": 7.395,
+      "distinct2_corpus_pct": 36.369,
+      "latency_mean_s": 3.511,
+      "latency_p50_s": 2.976,
+      "latency_p95_s": 6.618,
+      "generation_tokens_per_sec": 7.451
+    },
+    "metrics_delta": {
+      "char_rouge1_f1": 14.8771,
+      "char_rouge2_f1": 17.5365,
+      "char_rougeL_f1": 19.0773,
+      "word_rouge1_f1": 16.1451,
+      "word_rouge2_f1": 18.7675,
+      "word_rougeL_f1": 19.5764,
+      "bleu4_corpus": 19.6637,
+      "chrf2_corpus": 10.6448,
+      "chrf2pp_jieba_corpus": 10.623,
+      "avg_pred_chars": -34.3158,
+      "median_pred_chars": -36.5,
+      "avg_ref_chars": 0.0,
+      "avg_length_ratio": -0.9135,
+      "empty_rate_pct": 0,
+      "repeat_bigram_rate_pct": -0.8303,
+      "distinct1_corpus_pct": 2.2044,
+      "distinct2_corpus_pct": 5.5512,
+      "latency_mean_s": 0.2843,
+      "latency_p50_s": -0.0692,
+      "latency_p95_s": 1.357,
+      "generation_tokens_per_sec": -7.3436
+    },
+    "test_n": 1232,
+    "char_rougeL_win_tie_loss": [
+      1060,
+      2,
+      170
+    ],
+    "paired_bootstrap_95_ci_char_rougeL_delta": [
+      18.0759,
+      20.0991
+    ],
+    "note": "Char ROUGE macro F1. Bleu uses zh. Score from user-shared comparison."
+  },
+  "validation_prompt_pilot": {
+    "n": 200,
+    "v1_char_rougeL": 51.49,
+    "final_first_char_rougeL": 51.877,
+    "evidence_first_char_rougeL": 51.109,
+    "v1_avg_latency_seconds": 3.427,
+    "final_first_avg_latency_seconds": 3.436,
+    "evidence_first_avg_latency_seconds": 11.187,
+    "final_vs_v1_group_bootstrap_95_ci_delta": [
+      -0.62,
+      1.43
+    ],
+    "note": "Not the main model test; validation Prompt variants only."
+  },
+  "data_integrity": {
+    "exact_cross_split_duplicate_dialogues": 0,
+    "normalized_cross_split_duplicate_dialogues": 0,
+    "near_duplicates_exhaustively_verified": false
+  },
+  "limitations": [
+    "Some model outputs omit final handling status, time, amounts or topic-specific facts.",
+    "Known repeated output at max token cap for two test predictions.",
+    "ROUGE, BLEU and chrF do not measure fact correctness.",
+    "Current files lack AutoDL saved adapter and original full trainer-state logs; archive separately on AutoDL."
+  ],
+  "local_uploaded_sha256": {
+    "8b_base.jsonl": "e9859c855ca113c26940719750d01e97b2e415a37b74df9b4b67798766364c65",
+    "8b_qlora.jsonl": "ffe0f279ffa3925c3891005d476fa098067088819a92f108134fa059b97f4d82"
+  }
+}

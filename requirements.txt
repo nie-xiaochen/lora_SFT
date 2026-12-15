@@ -1,0 +1,9 @@
+# Install a compatible CUDA build of torch first; see https://pytorch.org/get-started/locally/
+transformers>=4.51.0,<5.0
+trl>=0.25.0,<1.0
+peft>=0.17.0,<1.0
+datasets>=3.2,<5
+accelerate>=1.4,<2
+bitsandbytes>=0.45,<1
+safetensors>=0.5,<1
+gradio>=5.0,<7
