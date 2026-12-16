@@ -1,5 +1,0 @@
-# Extra evaluation-only dependencies (project training dependencies must be installed first)
-sacrebleu>=2.4,<3
-jieba>=0.42.1,<1
-# Optional: only install if using --bertscore-model
-# bert-score>=0.3.13,<1

@@ -9,7 +9,7 @@ import json
 import urllib.request
 import urllib.error
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://raw.githubusercontent.com/xiaolinAndy/TODS/main/data/CSDS/topic"
 SPLITS = ("train", "val", "test")
 

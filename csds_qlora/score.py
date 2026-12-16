@@ -1,16 +1,15 @@
 """CSDS-topic evaluation: char/word ROUGE, BLEU, chrF, diversity and optional BERTScore.
 
-Run *after* the existing evaluate.py (or evaluate_rich.py) has generated predictions.
+Run after generating predictions with csds_qlora.evaluate.
 No LLM model or GPU is required for the core metrics.
 """
 import argparse
-from collections import Counter
 import hashlib
 import json
-import math
 from pathlib import Path
-import re
 from statistics import mean, median
+
+from .metrics import chars, rouge_scores, percentiles, distinct_ratio
 
 
 def read_jsonl(path):
@@ -22,60 +21,9 @@ def sha256_file(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def chars(text):
-    return list(re.sub(r"\s+", "", text))
-
-
 def tokens(text):
     import jieba
     return [t.strip() for t in jieba.lcut(text) if t.strip()]
-
-
-def ngrams(seq, n):
-    return list(zip(*(seq[i:] for i in range(n)))) if len(seq) >= n else []
-
-
-def overlap_f1(seq1, seq2):
-    if not seq1 or not seq2:
-        return 0.0
-    intersect = sum((Counter(seq1) & Counter(seq2)).values())
-    return 2 * intersect / (len(seq1) + len(seq2))
-
-
-def lcs_len(a, b):
-    if len(b) > len(a):
-        a, b = b, a
-    prev = [0] * (len(b) + 1)
-    for x in a:
-        curr = [0]
-        for j, y in enumerate(b, 1):
-            curr.append(prev[j - 1] + 1 if x == y else max(prev[j], curr[-1]))
-        prev = curr
-    return prev[-1]
-
-
-def rouge_scores(pred_seq, ref_seq, prefix):
-    denom = len(pred_seq) + len(ref_seq)
-    return {
-        f"{prefix}rouge1_f1": 100 * overlap_f1(pred_seq, ref_seq),
-        f"{prefix}rouge2_f1": 100 * overlap_f1(ngrams(pred_seq, 2), ngrams(ref_seq, 2)),
-        f"{prefix}rougeL_f1": 100 * (2 * lcs_len(pred_seq, ref_seq) / denom if denom else 0.0),
-    }
-
-
-def percentiles(values, q):
-    if not values:
-        return None
-    a = sorted(values)
-    pos = (len(a) - 1) * q
-    low = math.floor(pos)
-    high = math.ceil(pos)
-    return a[low] * (high - pos) + a[high] * (pos - low) if low != high else a[low]
-
-
-def distinct_ratio(items, n):
-    grams = ngrams(items, n)
-    return len(set(grams)) / len(grams) if grams else 0.0
 
 
 def score(pred_path, test_path, output, bertscore_model=None, bertscore_layers=8, bertscore_batch=8):
@@ -95,6 +43,11 @@ def score(pred_path, test_path, output, bertscore_model=None, bertscore_layers=8
             raise ValueError(f"Prediction/reference mismatch at row {i}; use the exact original test file and order")
     metadata_path = Path(pred_path).with_suffix(".meta.json")
     metadata = json.loads(metadata_path.read_text(encoding="utf8")) if metadata_path.exists() else {}
+    if metadata:
+        if metadata.get("test_file_sha256") != sha256_file(test_path):
+            raise ValueError("Generation metadata refers to a different test file")
+        if metadata.get("n") != len(predictions):
+            raise ValueError("Generation metadata sample count does not match predictions")
     old_path = Path(pred_path).with_suffix(".metrics.json")
     if old_path.exists():
         old = json.loads(old_path.read_text(encoding="utf8"))
@@ -121,7 +74,7 @@ def score(pred_path, test_path, output, bertscore_model=None, bertscore_layers=8
             "empty": not bool(pred),
             "repeat_bigram_rate": 1 - distinct_ratio(pw, 2) if len(pw) >= 2 else 0.0,
         })
-        # Latency is *only* available when evaluate_rich.py generated the predictions.
+        # Latency is *only* available when the evaluation CLI generated the predictions.
         for optional in ("latency_seconds", "generated_tokens", "input_tokens"):
             if optional in row:
                 individual[optional] = row[optional]
@@ -202,7 +155,7 @@ def score(pred_path, test_path, output, bertscore_model=None, bertscore_layers=8
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--predictions", required=True, help="Existing evaluate.py results/...jsonl")
+    p.add_argument("--predictions", required=True, help="Prediction JSONL produced by csds_qlora.evaluate")
     p.add_argument("--test", default="data/processed/test.jsonl")
     p.add_argument("--output", required=True, help="Prefix, e.g. results/8b_base_rich")
     p.add_argument("--bertscore-model", default=None, help="Optional local bert-base-chinese folder")

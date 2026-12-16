@@ -6,4 +6,3 @@ datasets>=3.2,<5
 accelerate>=1.4,<2
 bitsandbytes>=0.45,<1
 safetensors>=0.5,<1
-gradio>=5.0,<7

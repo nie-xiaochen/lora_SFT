@@ -2,8 +2,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from prepare_data import convert_record, normalize_dialogue, prepare
-from scoring import score_pair, summarize
+from csds_qlora.prepare_data import convert_record, normalize_dialogue, prepare
+from csds_qlora.metrics import chars, rouge_scores
 
 
 class ProcessTests(unittest.TestCase):
@@ -22,10 +22,10 @@ class ProcessTests(unittest.TestCase):
         self.assertTrue(s.endswith("客服:收到"))
 
     def test_rouge(self):
-        x = score_pair("物流延迟", "物流延迟")
-        self.assertEqual(x["rouge1_f1"], 1)
-        self.assertEqual(x["rougeL_f1"], 1)
-        self.assertEqual(summarize([{"prediction": "完全无关", "reference": "物流延迟"}])["n"], 1)
+        x = rouge_scores(chars("物流延迟"), chars("物流延迟"), "")
+        self.assertEqual(x["rouge1_f1"], 100)
+        self.assertEqual(x["rougeL_f1"], 100)
+        self.assertEqual(rouge_scores(chars("完全无关"), chars("物流延迟"), "")["rougeL_f1"], 0)
 
     def test_files_and_split_validation(self):
         with tempfile.TemporaryDirectory() as temp:

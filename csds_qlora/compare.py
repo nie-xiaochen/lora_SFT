@@ -23,8 +23,8 @@ def sample_path(metric_path):
 
 
 def paired_bootstrap_ci(differences, draws=2000, seed=42):
-    if not differences:
-        raise ValueError("Empty paired differences")
+    if not differences or draws <= 0:
+        raise ValueError("Paired differences and a positive bootstrap draw count are required")
     rand = random.Random(seed)
     n = len(differences)
     samples = []
@@ -67,9 +67,9 @@ def compare(base_path, tuned_path, output_path, bootstrap=2000):
     }
     print(f"{'metric':<32} {'base':>11} {'qlora':>11} {'delta':>11}")
     print("-" * 69)
+    if base["metrics"].keys() != tuned["metrics"].keys():
+        raise ValueError("Different metric keys")
     for metric, value in base["metrics"].items():
-        if metric not in tuned["metrics"]:
-            raise ValueError("Different metric keys")
         b, t = value, tuned["metrics"][metric]
         result["metrics"][metric] = {"base": b, "qlora": t, "delta": round(t - b, 4)}
         print(f"{metric:<32} {b:11.3f} {t:11.3f} {t-b:+11.3f}")

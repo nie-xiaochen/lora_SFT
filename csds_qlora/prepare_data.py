@@ -1,15 +1,13 @@
 """Convert publicly released TODS/CSDS-topic triples to model-independent JSONL.
 
-Topic-level rows share dialogues. Preserve the release's splits and warn on leakage.
-No synthetic data is generated; the unit test fixture is the only invented example.
+Topic-level rows share dialogues. Preserve the release's splits and reject exact cross-split dialogue overlap.
 """
 from pathlib import Path
 import argparse
-import collections
 import hashlib
 import json
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def normalize_dialogue(raw: str, max_chars: int) -> tuple[str, bool]:
@@ -57,6 +55,7 @@ def prepare(raw_dir: Path, output_dir: Path, max_chars: int = 1800):
     output_dir.mkdir(parents=True, exist_ok=True)
     stat = {"source": "https://github.com/xiaolinAndy/TODS/tree/main/data/CSDS/topic", "max_chars": max_chars}
     split_keys = {}
+    split_rows = {}
     for split in ("train", "val", "test"):
         path = raw_dir / f"{split}.json"
         src = read_json_list(path)
@@ -75,9 +74,7 @@ def prepare(raw_dir: Path, output_dir: Path, max_chars: int = 1800):
                 continue
             seen.add(rawkey)
             rows.append(record)
-        with (output_dir / f"{split}.jsonl").open("w", encoding="utf8") as f:
-            for item in rows:
-                f.write(json.dumps(item, ensure_ascii=False) + "\n")
+        split_rows[split] = rows
         stat[split] = {"source_rows": len(src), "kept": len(rows),
                        "dropped": len(src) - len(rows),
                        "clipped": sum(r["dialogue_clipped"] for r in rows)}
@@ -88,6 +85,10 @@ def prepare(raw_dir: Path, output_dir: Path, max_chars: int = 1800):
         stat[f"overlap_dialogues_{a}_{b}"] = n
         if n:
             raise ValueError(f"{a} and {b} share {n} source dialogues: data leakage detected")
+    for split, rows in split_rows.items():
+        with (output_dir / f"{split}.jsonl").open("w", encoding="utf8") as f:
+            for item in rows:
+                f.write(json.dumps(item, ensure_ascii=False) + "\n")
     (output_dir / "stats.json").write_text(json.dumps(stat, ensure_ascii=False, indent=2), encoding="utf8")
     return stat
 
